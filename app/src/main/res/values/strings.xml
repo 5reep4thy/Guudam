@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Guudam</string>
+    <string name="channel_messages">New messages</string>
+    <string name="channel_reach">Staying reachable</string>
+    <string name="new_message">New message</string>
+    <string name="reachable">Ready to receive messages</string>
+</resources>
