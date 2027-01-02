@@ -29,6 +29,7 @@ interface TestRelay : AutoCloseable { val server: Server }
 class RealRelay : TestRelay {
     private val port = ServerSocket(0).use { it.localPort }
     private val data = Files.createTempDirectory("guudam-test").toFile()
+    init { File(data, "chat-switch").writeText("on\n") }  // what an admin does on the site
     private val process = ProcessBuilder(program.path).directory(program.parentFile!!.parentFile).redirectErrorStream(true).apply {
         environment().putAll(mapOf("SITE_DATA" to data.path, "SITE_PORT" to "$port", "SITE_CHAT_KEY" to KEY))
     }.start()

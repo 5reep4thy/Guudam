@@ -33,7 +33,7 @@ Chats are between two people. There are no groups, calls or other devices for th
 
 ## Set up
 
-1. Turn on the relay on the server: see "Messenger" in its README.
+1. Set a key on the server, and turn on the chat server on your account page there: see "Messenger" in its README.
 2. On your phone, choose **I run the server** and enter the site's address and the key.
 3. **New chat**, **Make an invite**, and let the other person scan it. They need no address or key, as the invite holds both.
 
@@ -51,4 +51,4 @@ The tests let phones talk over a stand-in for the relay, and over the real serve
 
 ## Licence
 
-`libsignal` is under the AGPL-3.0, so whoever gets this app must also be able to get its source under that licence.
+[AGPL-3.0](LICENSE), the same as Signal's library `libsignal`. Whoever gets this app must also be able to get its source under that licence.
