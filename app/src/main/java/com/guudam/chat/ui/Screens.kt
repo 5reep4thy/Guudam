@@ -129,7 +129,7 @@ fun Locked(open: suspend (String) -> Boolean) {
 private fun Welcome(engine: Engine, setup: () -> Unit, join: (String) -> Unit) {
     val scope = rememberCoroutineScope()
     var name by rememberSaveable { mutableStateOf("") }
-    fun keep(then: () -> Unit) { scope.launch { engine.set("name", name.trim()); then() } }
+    fun keep(then: () -> Unit) { scope.launch { engine.setName(name); then() } }
     Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(28.dp), Arrangement.Center, Alignment.CenterHorizontally) {
         Column(Modifier.widthIn(max = 440.dp)) {
             Emblem("314159265358979323846264338327950288419716939937510582097494", 112.dp)

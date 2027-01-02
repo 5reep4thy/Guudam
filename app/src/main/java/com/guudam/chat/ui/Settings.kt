@@ -66,8 +66,8 @@ fun Settings(engine: Engine, phone: Phone, way: Way) = Page("Settings", way::bac
     Heading("You")
     val saved by engine.setting("name").collectAsState(null)
     var name by remember(saved) { mutableStateOf(saved ?: "") }
-    OutlinedTextField(name, { name = it.take(40) }, Modifier.fillMaxWidth(), label = { Text("Your name") }, singleLine = true, supportingText = { Text("New chats see it. Chats you already have keep the old one.") },
-        trailingIcon = { if (name.trim() != (saved ?: "")) TextButton({ scope.launch { engine.set("name", name.trim()) } }) { Text("Save") } })
+    OutlinedTextField(name, { name = it.take(40) }, Modifier.fillMaxWidth(), label = { Text("Your name") }, singleLine = true, supportingText = { Text("Everyone you chat with sees it.") },
+        trailingIcon = { if (name.trim() != (saved ?: "")) TextButton({ scope.launch { engine.setName(name) } }) { Text("Save") } })
 
     Heading("Reaching you")
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}

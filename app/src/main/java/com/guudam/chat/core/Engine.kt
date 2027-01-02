@@ -261,8 +261,11 @@ class Engine(private val db: Db, private val arrived: (chat: Long) -> Unit = {},
         db.transaction {
             val letter = Letter.decode(withKeys(row) { it.decrypt(meeting, packet.body) })
             // The other side has the secret for the addresses, so the invite has done its work.
-            if (!meeting && (row.stage == Stage.JOINING || row.stage == Stage.GREETED))
+            if (!meeting && (row.stage == Stage.JOINING || row.stage == Stage.GREETED)) {
                 db.run("UPDATE chat SET stage = ${Stage.OPEN.ordinal}, meeting = NULL, invite = '' WHERE id = ?", row.chat)
+                // The host has the name from the first message, and it may have changed since.
+                if (row.role == Role.GUEST) queueName(row.chat)
+            }
             when (letter) {
                 is Letter.Hello -> if (meeting && row.stage == Stage.INVITED) welcome(row, letter)
                 is Letter.Got -> if (!meeting) confirmed(row.chat, letter)
@@ -282,7 +285,7 @@ class Engine(private val db: Db, private val arrived: (chat: Long) -> Unit = {},
     private fun welcome(row: Row, hello: Letter.Hello) {
         val safety = withKeys(row) { it.safetyNumber() }
         db.run("UPDATE chat SET stage = ${Stage.GREETED.ordinal}, root = ?, safety = ?, invite = '', name = CASE named WHEN 1 THEN name ELSE ? END WHERE id = ?", hello.root, safety, hello.name, row.chat)
-        queue(row.chat, Item.Name(db.setting("name") ?: ""))
+        queueName(row.chat)
     }
 
     private fun confirmed(chat: Long, got: Letter.Got) {
@@ -435,6 +438,22 @@ class Engine(private val db: Db, private val arrived: (chat: Long) -> Unit = {},
             seen to (db.setting("receipts") == "on")
         }
         if (tell) for (some in seen.chunked(500)) tell(chat, Item.Read(some))
+    }
+
+    /** The person's own name, which everyone they chat with gets to see. */
+    suspend fun setName(name: String) {
+        val told = act {
+            val new = name.trim().take(Item.MAX_NAME)
+            if (new == (db.setting("name") ?: "")) return@act emptyList()
+            db.set("name", new)
+            db.chats().filter { it.stage >= Stage.GREETED }.map { it.id }.onEach(::queueName)
+        }
+        work { told.forEach(::flush) }
+    }
+    /** Replaces a name that still waits, which could otherwise arrive after this one. */
+    private fun queueName(chat: Long) {
+        db.run("DELETE FROM outgoing WHERE chat = ? AND part = 0 AND parts = 1 AND substr(bytes, 1, 1) = ?", chat, byteArrayOf(Item.NAME.toByte()))
+        queue(chat, Item.Name(db.setting("name") ?: ""))
     }
 
     suspend fun rename(chat: Long, name: String) = act { db.run("UPDATE chat SET name = ?, named = 1 WHERE id = ?", name.trim().take(Item.MAX_NAME), chat) }

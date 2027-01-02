@@ -72,6 +72,22 @@ abstract class TalkTests(real: Boolean) : Phones(real) {
         Unit
     }
 
+    @Test fun `a new name reaches the chats that exist, unless they gave their own`() = runBlocking {
+        val a = phone(""); val b = phone("Binu"); val c = phone("Chitra")
+        val (ab, ba) = join(a, b); val (ac, ca) = join(a, c)
+        assertEquals("", b.chat(ba).first()!!.name)
+        a.setName(" Asha "); b.chat(ba).until("the host's name") { it!!.name == "Asha" }; c.chat(ca).until("the host's name") { it!!.name == "Asha" }
+        b.setName("Binu M"); a.chat(ab).until("the guest's name") { it!!.name == "Binu M" }
+        b.rename(ba, "My friend")
+        // While they are away, only the last of several names waits for them.
+        c.run(false); Thread.sleep(300)
+        a.setName("First"); a.setName("Second")
+        c.run(true); c.chat(ca).until("the last name", 30_000) { assertNotEquals("First", it!!.name); it.name == "Second" }
+        a.sendText(ab, "hello"); b.texts(ba, 1)
+        assertEquals("My friend", b.chat(ba).first()!!.name)
+        assertEquals("Chitra", a.chat(ac).first()!!.name)
+    }
+
     @Test fun `a photo arrives whole`() = runBlocking {
         val a = phone("Asha"); val b = phone("Binu")
         val (ab, ba) = join(a, b)

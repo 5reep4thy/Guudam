@@ -25,13 +25,14 @@ sealed class Item {
             is Delete -> { writeByte(4); writeUTF(item.message) }
             is Timer -> { writeByte(5); writeInt(item.ttl) }
             is Read -> { writeByte(6); writeShort(item.messages.size); item.messages.forEach(::writeUTF) }
-            is Name -> { writeByte(7); writeUTF(item.name) }
+            is Name -> { writeByte(NAME); writeUTF(item.name) }
         }
     }
 
     companion object {
         const val MAX_TEXT = 20_000
         const val MAX_NAME = 40
+        const val NAME = 7
         const val MAX_TTL = 30 * 86_400
 
         /** Null if it is broken, or of a kind that a newer version added. */
@@ -45,7 +46,7 @@ sealed class Item {
                     4 -> Delete(readUTF())
                     5 -> Timer(ttl())
                     6 -> Read(List(readUnsignedShort()) { readUTF() })
-                    7 -> Name(readUTF().filterNot(Char::isISOControl).trim().take(MAX_NAME))
+                    NAME -> Name(readUTF().filterNot(Char::isISOControl).trim().take(MAX_NAME))
                     else -> null
                 }
             }
